@@ -768,13 +768,26 @@ async function confirmDeleteShow(show) {
   showToast(t('showDeleted'));
 }
 
-async function loadSampleShow() {
+async function maybeSeedFirstRun() {
+  if (await metaGet('firstRunDone', false)) return;
+  if (state.shows.length > 0) {
+    await metaSet('firstRunDone', true);
+    return;
+  }
+  await loadSampleShow({ skipRender: true });
+  await metaSet('firstRunDone', true);
+}
+
+async function loadSampleShow(opts) {
+  const skipRender = !!(opts && opts.skipRender);
   const existing = state.shows.find((s) => s.isSample);
   if (existing) {
     state.currentShowId = existing.id;
     await metaSet('currentShowId', existing.id);
-    if (state.sheet) forceCloseSheet();
-    else render();
+    if (!skipRender) {
+      if (state.sheet) forceCloseSheet();
+      else render();
+    }
     return;
   }
   const now = new Date().toISOString();
@@ -806,8 +819,10 @@ async function loadSampleShow() {
   }
   state.currentShowId = show.id;
   await metaSet('currentShowId', show.id);
-  if (state.sheet) forceCloseSheet();
-  else render();
+  if (!skipRender) {
+    if (state.sheet) forceCloseSheet();
+    else render();
+  }
 }
 
 async function removeShow(id) {
@@ -1681,6 +1696,7 @@ async function start() {
   try {
     db = await openDb();
     await loadAll();
+    await maybeSeedFirstRun();
     state.ready = true;
     render();
   } catch (err) {
