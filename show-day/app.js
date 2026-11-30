@@ -4,6 +4,7 @@ const APP_ID = 'show-day-farrier';
 const DB_NAME = 'show-day-farrier';
 const DB_VERSION = 1;
 const LANG_KEY = 'show-day-farrier-lang';
+const ASSET_VERSION = '10';
 
 const WORK_TYPE_IDS = ['trim', 'front_shoes', 'full_set', 'reset', 'thrown', 'other'];
 const STATUS_IDS = ['waiting', 'in_progress', 'done'];
@@ -768,14 +769,10 @@ async function confirmDeleteShow(show) {
   showToast(t('showDeleted'));
 }
 
-async function maybeSeedFirstRun() {
-  if (await metaGet('firstRunDone', false)) return;
-  if (state.shows.length > 0) {
-    await metaSet('firstRunDone', true);
-    return;
-  }
+async function maybeSeedSample() {
+  if (state.shows.length > 0) return;
+  if (await metaGet('sampleDeleted', false)) return;
   await loadSampleShow({ skipRender: true });
-  await metaSet('firstRunDone', true);
 }
 
 async function loadSampleShow(opts) {
@@ -826,6 +823,8 @@ async function loadSampleShow(opts) {
 }
 
 async function removeShow(id) {
+  const existing = state.shows.find((s) => s.id === id);
+  const wasSample = !!(existing && existing.isSample);
   const ids = jobsForShow(id).map((j) => j.id);
   const tx = db.transaction(['shows', 'jobs', 'meta'], 'readwrite');
   tx.objectStore('shows').delete(id);
@@ -837,6 +836,7 @@ async function removeShow(id) {
     state.currentShowId = state.shows[0] ? state.shows[0].id : null;
     await metaSet('currentShowId', state.currentShowId);
   }
+  if (wasSample) await metaSet('sampleDeleted', true);
 }
 
 /* ---------- Sheets & history ---------- */
@@ -1674,8 +1674,22 @@ async function exportCsv() {
 
 function registerSw() {
   if (!('serviceWorker' in navigator)) return;
-  const url = new URL('sw.js', window.location.href);
-  navigator.serviceWorker.register(url.href).catch(() => { /* file:// or unsupported */ });
+  let skipReload = false;
+  try {
+    if (sessionStorage.getItem('sdf-sw-reloaded') === '1') {
+      sessionStorage.removeItem('sdf-sw-reloaded');
+      skipReload = true;
+    }
+  } catch (_) { /* ignore */ }
+  const hadController = !!navigator.serviceWorker.controller;
+  const url = new URL('sw.js?v=' + ASSET_VERSION, window.location.href);
+  navigator.serviceWorker.register(url.href, { updateViaCache: 'none' }).catch(() => { /* file:// or unsupported */ });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (skipReload || !hadController || window.__sdfSwReloading) return;
+    window.__sdfSwReloading = true;
+    try { sessionStorage.setItem('sdf-sw-reloaded', '1'); } catch (_) { /* ignore */ }
+    location.reload();
+  });
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -1696,7 +1710,15 @@ async function start() {
   try {
     db = await openDb();
     await loadAll();
-    await maybeSeedFirstRun();
+    try {
+      await maybeSeedSample();
+    } catch (seedErr) {
+      console.error(seedErr);
+      await loadAll();
+      if (state.shows.length === 0) {
+        try { await maybeSeedSample(); } catch (e2) { console.error(e2); }
+      }
+    }
     state.ready = true;
     render();
   } catch (err) {
