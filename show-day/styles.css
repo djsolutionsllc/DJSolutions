@@ -329,6 +329,14 @@ a { color: var(--steel); }
   font-weight: 500;
   font-size: 1.05rem;
 }
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 22rem;
+  margin: 0 auto;
+}
+.welcome-actions .btn { width: 100%; }
 .empty h2 { margin: 0 0 8px; font-size: 1.35rem; }
 .empty p { margin: 0 0 20px; color: var(--ink-soft); }
 
@@ -586,3 +594,41 @@ body.sheet-open .toast {
 }
 
 body.has-toast .list { padding-bottom: calc(var(--bottom-bar) + 64px); }
+
+/* Language toggle */
+.lang-toggle {
+  display: flex;
+  border: 1.5px solid rgba(247, 240, 228, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.lang-toggle button {
+  min-width: 44px;
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--header-ink);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  padding: 0 10px;
+}
+.lang-toggle button[aria-pressed="true"] {
+  background: var(--header-ink);
+  color: var(--header);
+}
+.lang-toggle.light {
+  border-color: var(--ink);
+}
+.lang-toggle.light button { color: var(--ink); }
+.lang-toggle.light button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+.welcome-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0 16px;
+}
+.welcome .welcome-top { margin: -8px 0 8px; }

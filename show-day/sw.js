@@ -1,5 +1,5 @@
 /* Show Day Farrier — cache-first, app shell only. No analytics, no third-party. */
-const CACHE = 'show-day-farrier-v6';
+const CACHE = 'show-day-farrier-v8';
 const ASSETS = [
   './',
   './index.html',

@@ -3,43 +3,323 @@
 const APP_ID = 'show-day-farrier';
 const DB_NAME = 'show-day-farrier';
 const DB_VERSION = 1;
-const BACKUP_HINT_AFTER = 5;
+const LANG_KEY = 'show-day-farrier-lang';
 
-const WORK_TYPES = [
-  { id: 'trim', label: 'Trim' },
-  { id: 'front_shoes', label: 'Front shoes' },
-  { id: 'full_set', label: 'Full set' },
-  { id: 'reset', label: 'Reset' },
-  { id: 'thrown', label: 'Thrown shoe / pull' },
-  { id: 'other', label: 'Other' }
-];
+const WORK_TYPE_IDS = ['trim', 'front_shoes', 'full_set', 'reset', 'thrown', 'other'];
+const STATUS_IDS = ['waiting', 'in_progress', 'done'];
+const PRIORITY_IDS = ['ring', 'scheduled', 'routine'];
 
-const STATUSES = [
-  { id: 'waiting', label: 'Waiting' },
-  { id: 'in_progress', label: 'In progress' },
-  { id: 'done', label: 'Done' }
-];
+const I18N = {
+  en: {
+    brandSub: 'Farrier',
+    brandName: 'Show Day Farrier',
+    langGroup: 'Language',
+    welcomeLede: 'A job board for the show grounds. Works with no signal after you open it once.',
+    createFirstShow: 'Create your first show',
+    trySampleShow: 'Try sample show',
+    trySampleShowMeta: 'A practice list you can delete',
+    sampleShowName: 'Sample Show',
+    sampleShowVenue: 'Example Fairgrounds',
+    sampleNoteThrown: 'Lost a front shoe in the warm-up.',
+    sampleNoteFullSet: 'Draft horse — longer nails.',
+    sampleNoteOther: 'Pull fronts only.',
+    menu: 'Menu',
+    searchJobs: 'Search jobs',
+    searchPlaceholder: 'Search horse, owner, stall…',
+    filterStatus: 'Filter by status',
+    addJob: 'Add job',
+    noShowSelected: 'No show selected',
+    jobCountOne: '1 job',
+    jobCountOther: '{n} jobs',
+    done: 'Done',
+    owed: 'Owed',
+    collected: 'Collected',
+    filterAll: 'All',
+    filterWaiting: 'Waiting',
+    filterActive: 'Active',
+    filterDone: 'Done',
+    noMatchingJobs: 'No matching jobs',
+    noJobsYet: 'No jobs yet',
+    emptySearchHint: 'Try a different search or filter.',
+    emptyJobsHint: 'Add a horse in a few taps. Horse name is enough to start.',
+    barn: 'Barn',
+    stall: 'Stall',
+    work_trim: 'Trim',
+    work_front_shoes: 'Front shoes',
+    work_full_set: 'Full set',
+    work_reset: 'Reset',
+    work_thrown: 'Thrown shoe / pull',
+    work_other: 'Other',
+    status_waiting: 'Waiting',
+    status_in_progress: 'In progress',
+    status_done: 'Done',
+    priority_ring: 'Ring call',
+    priority_scheduled: 'Scheduled',
+    priority_routine: 'Routine',
+    paid: 'Paid',
+    due: 'due',
+    paidWord: 'paid',
+    call: 'Call',
+    text: 'Text',
+    untitled: 'Untitled',
+    statusAria: 'Change status, currently {status}',
+    cancel: 'Cancel',
+    close: 'Close',
+    shows: 'Shows',
+    noShowsYet: 'No shows yet.',
+    newShow: 'New show',
+    editShow: 'Edit show',
+    showName: 'Show name',
+    showNamePh: 'County Fair, WEC Friday…',
+    date: 'Date',
+    venue: 'Grounds / venue (optional)',
+    venuePh: 'Barns, fairgrounds…',
+    save: 'Save',
+    createShow: 'Create show',
+    deleteShow: 'Delete show',
+    deleteShowMeta: 'Remove this show and its jobs',
+    deleteShowConfirmJobs: 'Delete “{name}” and its {n} jobs? This cannot be undone.',
+    deleteShowConfirmJob: 'Delete “{name}” and its 1 job? This cannot be undone.',
+    deleteShowConfirm: 'Delete “{name}”?',
+    showDeleted: 'Show deleted',
+    discardChanges: 'Discard unsaved changes?',
+    job: 'Job',
+    horse: 'Horse',
+    horsePh: 'Horse name',
+    owner: 'Owner / trainer',
+    namePh: 'Name',
+    phone: 'Phone',
+    phonePh: 'Tap to call or text from the board',
+    work: 'Work',
+    priority: 'Priority',
+    ringTime: 'Ring / class time',
+    ringTimePh: '2:15 or Class 14',
+    status: 'Status',
+    amount: 'Amount',
+    notes: 'Notes',
+    notesPh: 'Pads, special instructions…',
+    deleteJob: 'Delete job',
+    deleteJobConfirm: 'Delete the job for {name}?',
+    thisHorse: 'this horse',
+    jobDeleted: 'Job deleted',
+    invalidAmount: 'Enter a valid amount',
+    editJob: 'Edit job',
+    shareList: 'Share list as text',
+    shareListMeta: 'Share sheet or copy',
+    exportCsv: 'Export CSV',
+    exportCsvMeta: 'This show, spreadsheet-ready',
+    addToHome: 'Add to Home Screen',
+    addToHomeMeta: 'Use it like an app, even offline',
+    menuFooter: 'Data stays on this phone. Show Day Farrier is a free tool and keeps no accounts.',
+    editShowMeta: 'Name, date, grounds',
+    installTitle: 'Add to Home Screen',
+    installIosLead: 'On iPhone or iPad, open this page in Safari (not Chrome), then:',
+    installIos1: 'Tap the Share button (the square with an arrow).',
+    installIos2: 'Scroll and tap Add to Home Screen.',
+    installIos3: 'Tap Add. The app opens on its own, and works with no signal after that.',
+    installIosFoot: 'Keep it on the Home Screen so iPhone is less likely to clear the data. This app has no cloud backup.',
+    installAndLead: 'On Android, open this page in Chrome, then:',
+    installAnd1: 'Tap the menu (three dots).',
+    installAnd2: 'Tap Install app or Add to Home screen.',
+    installAnd3: 'Once installed, it works with no signal.',
+    installAndFoot: 'Data stays on this phone only. This app has no cloud backup.',
+    exportGroupRing: 'RING CALL',
+    exportGroupScheduled: 'SCHEDULED',
+    exportGroupRoutine: 'ROUTINE',
+    exportSummary: 'Done {done}/{count} · Owed {owed} · Collected {collected}',
+    csvHorse: 'Horse',
+    csvOwner: 'Owner/Trainer',
+    csvPhone: 'Phone',
+    csvBarn: 'Barn',
+    csvStall: 'Stall',
+    csvWork: 'Work',
+    csvPriority: 'Priority',
+    csvRingTime: 'Ring/class time',
+    csvStatus: 'Status',
+    csvPaid: 'Paid',
+    csvAmount: 'Amount',
+    csvNotes: 'Notes',
+    yes: 'yes',
+    no: 'no',
+    readyToShare: 'Ready to share',
+    textSaved: 'Text file saved',
+    csvSaved: 'CSV saved',
+    storageTitle: 'Couldn’t open local storage',
+    storageLede: 'This app saves jobs on your phone. If you’re in private browsing, try a regular Safari or Chrome window, then Add to Home Screen.'
+  },
+  es: {
+    brandSub: 'Herrador',
+    brandName: 'Show Day Herrador',
+    langGroup: 'Idioma',
+    welcomeLede: 'Un tablero de trabajos para los concursos. Funciona sin señal después de abrirlo una vez.',
+    createFirstShow: 'Crear tu primer concurso',
+    trySampleShow: 'Probar un concurso de ejemplo',
+    trySampleShowMeta: 'Una lista de práctica que puedes borrar',
+    sampleShowName: 'Concurso de ejemplo',
+    sampleShowVenue: 'Predio de ejemplo',
+    sampleNoteThrown: 'Se le cayó una herradura delantera en la pista de calentamiento.',
+    sampleNoteFullSet: 'Caballo de tiro: clavos más largos.',
+    sampleNoteOther: 'Solo quitar las herraduras delanteras.',
+    menu: 'Menú',
+    searchJobs: 'Buscar trabajos',
+    searchPlaceholder: 'Buscar caballo, dueño, puesto…',
+    filterStatus: 'Filtrar por estado',
+    addJob: 'Agregar trabajo',
+    noShowSelected: 'Ningún concurso seleccionado',
+    jobCountOne: '1 trabajo',
+    jobCountOther: '{n} trabajos',
+    done: 'Listo',
+    owed: 'Por cobrar',
+    collected: 'Cobrado',
+    filterAll: 'Todos',
+    filterWaiting: 'En espera',
+    filterActive: 'Activo',
+    filterDone: 'Listo',
+    noMatchingJobs: 'No hay trabajos que coincidan',
+    noJobsYet: 'Aún no hay trabajos',
+    emptySearchHint: 'Prueba otra búsqueda o filtro.',
+    emptyJobsHint: 'Agrega un caballo en unos toques. Con el nombre basta para empezar.',
+    barn: 'Establo',
+    stall: 'Puesto',
+    work_trim: 'Recorte',
+    work_front_shoes: 'Herraduras delanteras',
+    work_full_set: 'Juego completo',
+    work_reset: 'Reposición',
+    work_thrown: 'Herradura perdida / quitar',
+    work_other: 'Otro',
+    status_waiting: 'En espera',
+    status_in_progress: 'En proceso',
+    status_done: 'Listo',
+    priority_ring: 'Llamado a pista',
+    priority_scheduled: 'Programado',
+    priority_routine: 'Rutina',
+    paid: 'Pagado',
+    due: 'pendiente',
+    paidWord: 'pagado',
+    call: 'Llamar',
+    text: 'Mensaje',
+    untitled: 'Sin nombre',
+    statusAria: 'Cambiar estado, ahora {status}',
+    cancel: 'Cancelar',
+    close: 'Cerrar',
+    shows: 'Concursos',
+    noShowsYet: 'Aún no hay concursos.',
+    newShow: 'Nuevo concurso',
+    editShow: 'Editar concurso',
+    showName: 'Nombre del concurso',
+    showNamePh: 'Feria del condado, WEC viernes…',
+    date: 'Fecha',
+    venue: 'Sede / recinto (opcional)',
+    venuePh: 'Establos, recinto ferial…',
+    save: 'Guardar',
+    createShow: 'Crear concurso',
+    deleteShow: 'Eliminar concurso',
+    deleteShowMeta: 'Quita este concurso y sus trabajos',
+    deleteShowConfirmJobs: '¿Eliminar “{name}” y sus {n} trabajos? Esto no se puede deshacer.',
+    deleteShowConfirmJob: '¿Eliminar “{name}” y su 1 trabajo? Esto no se puede deshacer.',
+    deleteShowConfirm: '¿Eliminar “{name}”?',
+    showDeleted: 'Concurso eliminado',
+    discardChanges: '¿Descartar los cambios sin guardar?',
+    job: 'Trabajo',
+    horse: 'Caballo',
+    horsePh: 'Nombre del caballo',
+    owner: 'Dueño / entrenador',
+    namePh: 'Nombre',
+    phone: 'Teléfono',
+    phonePh: 'Toca para llamar o enviar un mensaje desde el tablero',
+    work: 'Trabajo',
+    priority: 'Prioridad',
+    ringTime: 'Hora de pista / clase',
+    ringTimePh: '2:15 o Clase 14',
+    status: 'Estado',
+    amount: 'Importe',
+    notes: 'Notas',
+    notesPh: 'Plantillas, indicaciones…',
+    deleteJob: 'Eliminar trabajo',
+    deleteJobConfirm: '¿Eliminar el trabajo de {name}?',
+    thisHorse: 'este caballo',
+    jobDeleted: 'Trabajo eliminado',
+    invalidAmount: 'Ingresa un importe válido',
+    editJob: 'Editar trabajo',
+    shareList: 'Compartir lista como texto',
+    shareListMeta: 'Hoja de compartir o copiar',
+    exportCsv: 'Exportar CSV',
+    exportCsvMeta: 'Este concurso, listo para una hoja de cálculo',
+    addToHome: 'Agregar a la pantalla de inicio',
+    addToHomeMeta: 'Úsalo como una app, incluso sin señal',
+    menuFooter: 'Los datos se quedan en este teléfono. Show Day Herrador es una herramienta gratuita y no pide cuentas.',
+    editShowMeta: 'Nombre, fecha, sede',
+    installTitle: 'Agregar a la pantalla de inicio',
+    installIosLead: 'En iPhone o iPad, abre esta página en Safari (no en Chrome) y luego:',
+    installIos1: 'Toca el botón Compartir (el cuadrado con una flecha).',
+    installIos2: 'Desplázate y toca Agregar a pantalla de inicio.',
+    installIos3: 'Toca Agregar. La app se abre sola y funciona sin señal después de eso.',
+    installIosFoot: 'Déjala en la pantalla de inicio para que el iPhone no borre los datos tan fácil. Esta app no tiene respaldo en la nube.',
+    installAndLead: 'En Android, abre esta página en Chrome y luego:',
+    installAnd1: 'Toca el menú (tres puntos).',
+    installAnd2: 'Toca Instalar app o Agregar a la pantalla principal.',
+    installAnd3: 'Una vez instalada, funciona sin señal.',
+    installAndFoot: 'Los datos se quedan solo en este teléfono. Esta app no tiene respaldo en la nube.',
+    exportGroupRing: 'LLAMADO A PISTA',
+    exportGroupScheduled: 'PROGRAMADO',
+    exportGroupRoutine: 'RUTINA',
+    exportSummary: 'Listo {done}/{count} · Por cobrar {owed} · Cobrado {collected}',
+    csvHorse: 'Caballo',
+    csvOwner: 'Dueño/Entrenador',
+    csvPhone: 'Teléfono',
+    csvBarn: 'Establo',
+    csvStall: 'Puesto',
+    csvWork: 'Trabajo',
+    csvPriority: 'Prioridad',
+    csvRingTime: 'Hora de pista/clase',
+    csvStatus: 'Estado',
+    csvPaid: 'Pagado',
+    csvAmount: 'Importe',
+    csvNotes: 'Notas',
+    yes: 'sí',
+    no: 'no',
+    readyToShare: 'Listo para compartir',
+    textSaved: 'Archivo de texto guardado',
+    csvSaved: 'CSV guardado',
+    storageTitle: 'No se pudo abrir el almacenamiento local',
+    storageLede: 'Esta app guarda los trabajos en tu teléfono. Si estás en navegación privada, prueba una ventana normal de Safari o Chrome y luego agrégala a la pantalla de inicio.'
+  }
+};
 
-const PRIORITIES = [
-  { id: 'ring', label: 'Ring call' },
-  { id: 'scheduled', label: 'Scheduled' },
-  { id: 'routine', label: 'Routine' }
-];
+const WORK_TYPE_ALIASES = {
+  trim: 'trim', recorte: 'trim', despalme: 'trim',
+  front_shoes: 'front_shoes', 'front shoes': 'front_shoes',
+  'herraduras delanteras': 'front_shoes', 'herradura delantera': 'front_shoes',
+  full_set: 'full_set', 'full set': 'full_set', 'juego completo': 'full_set',
+  reset: 'reset', reposición: 'reset', reposicion: 'reset',
+  thrown: 'thrown', 'thrown shoe': 'thrown', 'thrown shoe / pull': 'thrown',
+  'herradura perdida': 'thrown', 'herradura perdida / quitar': 'thrown',
+  other: 'other', otro: 'other', otra: 'other'
+};
+const STATUS_ALIASES = {
+  waiting: 'waiting', 'en espera': 'waiting',
+  in_progress: 'in_progress', 'in progress': 'in_progress', 'en proceso': 'in_progress',
+  done: 'done', listo: 'done', terminado: 'done'
+};
+const PRIORITY_ALIASES = {
+  ring: 'ring', 'ring call': 'ring', 'llamado a pista': 'ring',
+  scheduled: 'scheduled', programado: 'scheduled',
+  routine: 'routine', rutina: 'routine'
+};
 
 const state = {
   ready: false,
+  lang: 'en',
   shows: [],
   jobs: [],
   currentShowId: null,
-  sheet: null, // 'shows' | 'show-form' | 'job-form' | 'menu' | 'install' | 'status' | 'backup'
+  sheet: null,
   filter: 'all',
   search: '',
   editingJobId: null,
   editingShowId: null,
   statusJobId: null,
   toast: '',
-  lastBackupAt: null,
-  hideBackupHint: false,
   dirty: false,
   deferredInstall: null
 };
@@ -48,6 +328,158 @@ let db;
 let toastTimer;
 let shellBuilt = false;
 let pushedSheet = false;
+
+function t(key, vars) {
+  const table = I18N[state.lang] || I18N.en;
+  let s = table[key];
+  if (s == null) s = I18N.en[key];
+  if (s == null) s = key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ''));
+  return s;
+}
+
+function tt(lang, key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+}
+
+function localeTag() {
+  return state.lang === 'es' ? 'es-MX' : 'en-US';
+}
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'es') return saved;
+  } catch (_) { /* ignore */ }
+  const list = [];
+  if (navigator.language) list.push(navigator.language);
+  if (Array.isArray(navigator.languages)) list.push(...navigator.languages);
+  if (list.some((l) => String(l).toLowerCase().startsWith('es'))) return 'es';
+  return 'en';
+}
+
+function applyDocumentLang() {
+  document.documentElement.lang = state.lang === 'es' ? 'es' : 'en';
+}
+
+function labeledTypes(ids, prefix) {
+  return ids.map((id) => ({ id, label: t(prefix + id) }));
+}
+
+function normalizeKey(value, aliases, allowed) {
+  if (value == null || value === '') return value == null ? '' : value;
+  const raw = String(value).trim();
+  if (allowed.includes(raw)) return raw;
+  const mapped = aliases[raw.toLowerCase()];
+  return mapped || raw;
+}
+
+async function migrateJobs() {
+  let changed = 0;
+  for (const job of state.jobs) {
+    const work = normalizeKey(job.workType, WORK_TYPE_ALIASES, WORK_TYPE_IDS);
+    const status = normalizeKey(job.status, STATUS_ALIASES, STATUS_IDS) || 'waiting';
+    const priority = normalizeKey(job.priority, PRIORITY_ALIASES, PRIORITY_IDS) || 'routine';
+    if (work !== job.workType || status !== job.status || priority !== job.priority) {
+      job.workType = work;
+      job.status = status;
+      job.priority = priority;
+      await storePut('jobs', job);
+      changed += 1;
+    }
+  }
+  return changed;
+}
+
+async function persistLang(lang) {
+  state.lang = lang === 'es' ? 'es' : 'en';
+  applyDocumentLang();
+  try { localStorage.setItem(LANG_KEY, state.lang); } catch (_) { /* ignore */ }
+  if (db) {
+    try { await metaSet('lang', state.lang); } catch (_) { /* ignore */ }
+  }
+}
+
+async function setLang(lang) {
+  const next = lang === 'es' ? 'es' : 'en';
+  if (next === state.lang) return;
+  const snap = snapshotOpenForm();
+  await persistLang(next);
+  render();
+  restoreOpenForm(snap);
+}
+
+function snapshotOpenForm() {
+  const form = document.getElementById('job-form') || document.getElementById('show-form');
+  if (!form) return null;
+  const snap = { id: form.id, fields: {}, choices: {}, paid: null, dirty: state.dirty };
+  form.querySelectorAll('input, textarea').forEach((el) => {
+    if (el.id) snap.fields[el.id] = el.value;
+  });
+  form.querySelectorAll('[data-choices]').forEach((g) => {
+    const name = g.getAttribute('data-choices');
+    const pressed = g.querySelector('[aria-pressed="true"]');
+    snap.choices[name] = pressed ? pressed.getAttribute('data-choice') : null;
+  });
+  const paid = document.getElementById('f-paid');
+  if (paid) snap.paid = paid.getAttribute('aria-pressed');
+  return snap;
+}
+
+function restoreOpenForm(snap) {
+  if (!snap) return;
+  const form = document.getElementById(snap.id);
+  if (!form) return;
+  Object.keys(snap.fields).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = snap.fields[id];
+  });
+  Object.keys(snap.choices).forEach((name) => {
+    const id = snap.choices[name];
+    if (!id) return;
+    const group = form.querySelector(`[data-choices="${name}"]`);
+    if (!group) return;
+    group.querySelectorAll('[data-choice]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-choice') === id ? 'true' : 'false');
+    });
+  });
+  const paid = document.getElementById('f-paid');
+  if (paid && snap.paid != null) {
+    paid.setAttribute('aria-pressed', snap.paid);
+    const box = paid.querySelector('.box');
+    if (box) box.textContent = snap.paid === 'true' ? '✓' : '';
+  }
+  state.dirty = snap.dirty;
+}
+
+function langToggleHtml(extraClass) {
+  return `<div class="lang-toggle${extraClass ? ' ' + extraClass : ''}" role="group" aria-label="${escapeHtml(t('langGroup'))}">
+    <button type="button" data-lang-set="en" aria-pressed="${state.lang === 'en' ? 'true' : 'false'}">EN</button>
+    <button type="button" data-lang-set="es" aria-pressed="${state.lang === 'es' ? 'true' : 'false'}">ES</button>
+  </div>`;
+}
+
+function applyChromeStrings() {
+  const brand = document.querySelector('.brand');
+  if (brand) brand.innerHTML = `Show Day <span>${escapeHtml(t('brandSub'))}</span>`;
+  const menu = document.getElementById('btn-menu');
+  if (menu) menu.setAttribute('aria-label', t('menu'));
+  const searchLabel = document.querySelector('label[for="search"]');
+  if (searchLabel) searchLabel.textContent = t('searchJobs');
+  const search = document.getElementById('search');
+  if (search) search.placeholder = t('searchPlaceholder');
+  const filters = document.getElementById('filters');
+  if (filters) filters.setAttribute('aria-label', t('filterStatus'));
+  const add = document.getElementById('btn-add');
+  if (add) add.textContent = t('addJob');
+  document.querySelectorAll('.lang-toggle').forEach((box) => {
+    box.setAttribute('aria-label', t('langGroup'));
+    box.querySelectorAll('[data-lang-set]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang-set') === state.lang ? 'true' : 'false');
+    });
+  });
+}
+
 
 /* ---------- IndexedDB ---------- */
 
@@ -162,20 +594,30 @@ function formatDate(iso) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, (m || 1) - 1, d || 1);
-  return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return dt.toLocaleDateString(localeTag(), { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 function money(n) {
   const v = Number(n) || 0;
-  return v.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+  return v.toLocaleString(localeTag(), { style: 'currency', currency: 'USD' });
 }
 
 function workLabel(id) {
-  return (WORK_TYPES.find((w) => w.id === id) || {}).label || id || '';
+  if (!id) return '';
+  const key = 'work_' + normalizeKey(id, WORK_TYPE_ALIASES, WORK_TYPE_IDS);
+  return I18N[state.lang][key] || I18N.en[key] || id;
 }
 
 function statusLabel(id) {
-  return (STATUSES.find((s) => s.id === id) || {}).label || id || '';
+  if (!id) return '';
+  const key = 'status_' + normalizeKey(id, STATUS_ALIASES, STATUS_IDS);
+  return I18N[state.lang][key] || I18N.en[key] || id;
+}
+
+function priorityLabel(id) {
+  if (!id) return '';
+  const key = 'priority_' + normalizeKey(id, PRIORITY_ALIASES, PRIORITY_IDS);
+  return I18N[state.lang][key] || I18N.en[key] || id;
 }
 
 function telHref(phone) {
@@ -233,8 +675,10 @@ function visibleJobs() {
       if (!q) return true;
       const hay = [
         j.horse, j.owner, j.phone, j.barn, j.stall,
-        j.barn ? 'barn ' + j.barn : '', j.stall ? 'stall ' + j.stall : '',
-        j.notes, j.ringTime, workLabel(j.workType), j.workType
+        j.barn ? 'barn ' + j.barn + ' establo ' + j.barn : '', j.stall ? 'stall ' + j.stall + ' puesto ' + j.stall : '',
+        j.notes, j.ringTime, workLabel(j.workType), j.workType,
+        j.workType ? tt('en', 'work_' + j.workType) : '',
+        j.workType ? tt('es', 'work_' + j.workType) : '' 
       ].join(' ').toLowerCase();
       return hay.includes(q);
     })
@@ -272,8 +716,13 @@ async function loadAll() {
   state.jobs = await storeGetAll('jobs');
   state.shows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
   state.currentShowId = await metaGet('currentShowId', null);
-  state.lastBackupAt = await metaGet('lastBackupAt', null);
-  state.hideBackupHint = !!(await metaGet('hideBackupHint', false));
+  const savedLang = await metaGet('lang', null);
+  if (savedLang === 'en' || savedLang === 'es') state.lang = savedLang;
+  else state.lang = detectLang();
+  applyDocumentLang();
+  try { localStorage.setItem(LANG_KEY, state.lang); } catch (_) {}
+  if (savedLang !== state.lang) await metaSet('lang', state.lang);
+  await migrateJobs();
   if (state.currentShowId && !state.shows.some((s) => s.id === state.currentShowId)) {
     state.currentShowId = null;
   }
@@ -304,6 +753,61 @@ async function saveJob(job) {
 async function removeJob(id) {
   await storeDelete('jobs', id);
   state.jobs = state.jobs.filter((j) => j.id !== id);
+}
+
+async function confirmDeleteShow(show) {
+  if (!show) return;
+  const n = jobsForShow(show.id).length;
+  const msg = n
+    ? t(n === 1 ? 'deleteShowConfirmJob' : 'deleteShowConfirmJobs', { name: show.name, n })
+    : t('deleteShowConfirm', { name: show.name });
+  if (!confirm(msg)) return;
+  await removeShow(show.id);
+  state.dirty = false;
+  forceCloseSheet();
+  showToast(t('showDeleted'));
+}
+
+async function loadSampleShow() {
+  const existing = state.shows.find((s) => s.isSample);
+  if (existing) {
+    state.currentShowId = existing.id;
+    await metaSet('currentShowId', existing.id);
+    if (state.sheet) forceCloseSheet();
+    else render();
+    return;
+  }
+  const now = new Date().toISOString();
+  const show = {
+    id: uid(),
+    name: t('sampleShowName'),
+    date: todayISO(),
+    venue: t('sampleShowVenue'),
+    isSample: true,
+    createdAt: now
+  };
+  const specs = [
+    { horse: 'Silver Lining', owner: 'Maya Chen', phone: '555-0101', barn: '4', stall: '8', workType: 'thrown', priority: 'ring', ringTime: '2:15', status: 'waiting', paid: false, amount: 85, notes: t('sampleNoteThrown') },
+    { horse: 'Copper Penny', owner: 'Prado Stables', phone: '555-0102', barn: '2', stall: '14', workType: 'full_set', priority: 'scheduled', ringTime: '10:30', status: 'in_progress', paid: false, amount: 250, notes: t('sampleNoteFullSet') },
+    { horse: 'Bluebird Lane', owner: 'Tess Alvarez', phone: '555-0103', barn: '1', stall: '3', workType: 'trim', priority: 'routine', ringTime: '', status: 'done', paid: true, amount: 65, notes: '' },
+    { horse: 'Night Watch', owner: 'Hale Equestrian', phone: '555-0144', barn: 'A', stall: '6', workType: 'front_shoes', priority: 'scheduled', ringTime: '1:00', status: 'waiting', paid: false, amount: 180, notes: '' },
+    { horse: 'Lucky Charm', owner: 'Kim Navarro', phone: '555-0105', barn: '3', stall: '21', workType: 'reset', priority: 'routine', ringTime: '', status: 'done', paid: true, amount: 120, notes: '' },
+    { horse: 'Red Feather', owner: 'Oak Hollow Farm', phone: '555-0106', barn: '5', stall: '2', workType: 'other', priority: 'routine', ringTime: '', status: 'waiting', paid: false, amount: 40, notes: t('sampleNoteOther') }
+  ];
+  await saveShow(show);
+  for (let i = 0; i < specs.length; i++) {
+    const rec = Object.assign({
+      id: uid(),
+      showId: show.id,
+      createdAt: now,
+      updatedAt: now
+    }, specs[i]);
+    await saveJob(rec);
+  }
+  state.currentShowId = show.id;
+  await metaSet('currentShowId', show.id);
+  if (state.sheet) forceCloseSheet();
+  else render();
 }
 
 async function removeShow(id) {
@@ -337,7 +841,7 @@ function openSheet(name) {
 function closeSheet() {
   if (!state.sheet) return;
   if (state.dirty) {
-    if (!confirm('Discard unsaved changes?')) return;
+    if (!confirm(t('discardChanges'))) return;
     state.dirty = false;
   }
   state.sheet = null;
@@ -367,7 +871,7 @@ function forceCloseSheet() {
 window.addEventListener('popstate', () => {
   pushedSheet = false;
   if (state.sheet) {
-    if (state.dirty && !confirm('Discard unsaved changes?')) {
+    if (state.dirty && !confirm(t('discardChanges'))) {
       pushedSheet = true;
       history.pushState({ sheet: state.sheet }, '');
       return;
@@ -397,6 +901,7 @@ function buildShell() {
         <div class="top-row">
           <p class="brand">Show Day <span>Farrier</span></p>
           <div class="top-actions">
+            ${langToggleHtml()}
             <button type="button" class="icon-btn" id="btn-menu" aria-label="Menu">${ICONS.menu}</button>
           </div>
         </div>
@@ -408,7 +913,6 @@ function buildShell() {
           <span class="chev" aria-hidden="true">▾</span>
         </button>
       </header>
-      <div class="banner" id="backup-hint" hidden></div>
       <div class="totals" id="totals"></div>
       <div class="toolbar">
         <label class="sr-only" for="search">Search jobs</label>
@@ -422,7 +926,6 @@ function buildShell() {
     </div>
     <div id="overlay-root"></div>
     <div class="toast" id="toast" hidden role="status"></div>
-    <input type="file" id="restore-file" accept="application/json,.json" hidden>
   `;
 
   $('#btn-menu').addEventListener('click', () => openSheet('menu'));
@@ -434,20 +937,21 @@ function buildShell() {
     renderList();
     renderFilters();
   });
-  $('#restore-file').addEventListener('change', onRestoreFile);
   shellBuilt = true;
+  applyChromeStrings();
 }
 
 function render() {
   if (!shellBuilt) buildShell();
+  applyChromeStrings();
   document.body.classList.toggle('sheet-open', !!state.sheet);
   const hasShows = state.shows.length > 0;
   $('#welcome').hidden = hasShows;
   $('#board').hidden = !hasShows;
   if (!hasShows) renderWelcome();
   else {
+    $('#welcome').innerHTML = '';
     renderHeader();
-    renderBackupHint();
     renderTotals();
     const emptyShow = jobsForShow(state.currentShowId).length === 0 && !state.search && state.filter === 'all';
     const toolbar = $('.toolbar');
@@ -464,52 +968,36 @@ function render() {
 
 function renderWelcome() {
   $('#welcome').innerHTML = `
+    <div class="welcome-top">${langToggleHtml('light')}</div>
     <img class="mark" src="icons/icon-192.png" alt="">
-    <h1>Show Day Farrier</h1>
-    <p class="lede">A job board for the show grounds. Works with no signal after you open it once.</p>
-    <button type="button" class="btn" id="welcome-create">Create your first show</button>
+    <h1>${escapeHtml(t('brandName'))}</h1>
+    <p class="lede">${escapeHtml(t('welcomeLede'))}</p>
+    <div class="welcome-actions">
+      <button type="button" class="btn" id="welcome-create">${escapeHtml(t('createFirstShow'))}</button>
+      <button type="button" class="btn secondary" id="welcome-sample">${escapeHtml(t('trySampleShow'))}</button>
+    </div>
   `;
   $('#welcome-create').addEventListener('click', () => startNewShow());
+  $('#welcome-sample').addEventListener('click', () => loadSampleShow());
 }
 
 function renderHeader() {
   const s = currentShow();
-  $('#show-name').textContent = s ? s.name : 'No show selected';
+  $('#show-name').textContent = s ? s.name : t('noShowSelected');
   const bits = [];
   if (s && s.date) bits.push(formatDate(s.date));
   if (s && s.venue) bits.push(s.venue);
-  const t = totals(state.currentShowId);
-  bits.push(t.count === 1 ? '1 job' : `${t.count} jobs`);
+  const tot = totals(state.currentShowId);
+  bits.push(tot.count === 1 ? t('jobCountOne') : t('jobCountOther', { n: tot.count }));
   $('#show-meta').textContent = bits.join(' · ');
 }
 
-function renderBackupHint() {
-  const box = $('#backup-hint');
-  const t = totals(state.currentShowId);
-  const should = !state.hideBackupHint && !state.lastBackupAt && t.count >= BACKUP_HINT_AFTER;
-  box.hidden = !should;
-  if (!should) return;
-  box.innerHTML = `
-    <p>Back up your list so it isn’t lost if this phone is replaced or the browser clears storage.</p>
-    <div class="banner-actions">
-      <button type="button" class="btn" id="hint-backup">Back up now</button>
-      <button type="button" class="mini-btn" id="hint-hide">Not now</button>
-    </div>
-  `;
-  $('#hint-backup').addEventListener('click', () => exportBackup());
-  $('#hint-hide').addEventListener('click', async () => {
-    state.hideBackupHint = true;
-    await metaSet('hideBackupHint', true);
-    renderBackupHint();
-  });
-}
-
 function renderTotals() {
-  const t = totals(state.currentShowId);
+  const tot = totals(state.currentShowId);
   $('#totals').innerHTML = `
-    <div class="total"><span class="k">Done</span><span class="v">${t.done}/${t.count}</span></div>
-    <div class="total owed"><span class="k">Owed</span><span class="v">${money(t.owed)}</span></div>
-    <div class="total collected"><span class="k">Collected</span><span class="v">${money(t.collected)}</span></div>
+    <div class="total"><span class="k">${escapeHtml(t('done'))}</span><span class="v">${tot.done}/${tot.count}</span></div>
+    <div class="total owed"><span class="k">${escapeHtml(t('owed'))}</span><span class="v">${money(tot.owed)}</span></div>
+    <div class="total collected"><span class="k">${escapeHtml(t('collected'))}</span><span class="v">${money(tot.collected)}</span></div>
   `;
 }
 
@@ -518,10 +1006,10 @@ function renderFilters() {
   const counts = { all: jobs.length, waiting: 0, in_progress: 0, done: 0 };
   for (const j of jobs) counts[j.status] = (counts[j.status] || 0) + 1;
   const items = [
-    ['all', 'All'],
-    ['waiting', 'Waiting'],
-    ['in_progress', 'Active'],
-    ['done', 'Done']
+    ['all', t('filterAll')],
+    ['waiting', t('filterWaiting')],
+    ['in_progress', t('filterActive')],
+    ['done', t('filterDone')]
   ];
   $('#filters').innerHTML = items.map(([id, label]) => `
     <button type="button" class="filter" data-filter="${id}" aria-pressed="${state.filter === id ? 'true' : 'false'}">
@@ -544,8 +1032,8 @@ function renderList() {
     const any = jobsForShow(state.currentShowId).length;
     list.innerHTML = `
       <div class="empty">
-        <h2>${any ? 'No matching jobs' : 'No jobs yet'}</h2>
-        <p>${any ? 'Try a different search or filter.' : 'Add a horse in a few taps. Horse name is enough to start.'}</p>
+        <h2>${any ? escapeHtml(t('noMatchingJobs')) : escapeHtml(t('noJobsYet'))}</h2>
+        <p>${any ? escapeHtml(t('emptySearchHint')) : escapeHtml(t('emptyJobsHint'))}</p>
       </div>
     `;
     return;
@@ -576,33 +1064,33 @@ function renderList() {
 }
 
 function jobCardHtml(j) {
-  const where = [j.barn ? `Barn ${j.barn}` : '', j.stall ? `Stall ${j.stall}` : ''].filter(Boolean).join(' · ');
+  const where = [j.barn ? `${t('barn')} ${j.barn}` : '', j.stall ? `${t('stall')} ${j.stall}` : ''].filter(Boolean).join(' · ');
   const time = j.ringTime ? escapeHtml(j.ringTime) : '';
   let badge = '';
-  if (j.priority === 'ring') badge = '<span class="badge ring">Ring call</span>';
+  if (j.priority === 'ring') badge = `<span class="badge ring">${escapeHtml(t('priority_ring'))}</span>`;
   else if (j.priority === 'scheduled' && time) badge = `<span class="badge time">${time}</span>`;
-  else if (j.priority === 'scheduled') badge = '<span class="badge time">Scheduled</span>';
+  else if (j.priority === 'scheduled') badge = `<span class="badge time">${escapeHtml(t('priority_scheduled'))}</span>`;
   if (j.priority === 'ring' && time) badge += `<span class="badge time">${time}</span>`;
   const amt = Number(j.amount);
   let moneyHtml = '';
   if (!Number.isNaN(amt) && j.amount !== '' && j.amount != null) {
-    moneyHtml = `<span class="money ${j.paid ? 'paid' : 'due'}">${money(amt)} ${j.paid ? 'paid' : 'due'}</span>`;
+    moneyHtml = `<span class="money ${j.paid ? 'paid' : 'due'}">${money(amt)} ${j.paid ? t('paidWord') : t('due')}</span>`;
   } else if (j.paid) {
-    moneyHtml = `<span class="money paid">Paid</span>`;
+    moneyHtml = `<span class="money paid">${escapeHtml(t('paid'))}</span>`;
   }
   const phone = (j.phone || '').trim();
   const contacts = phone ? `
     <div class="contact-btns" data-stop>
-      <a href="${escapeHtml(telHref(phone))}">Call</a>
-      <a href="${escapeHtml(smsHref(phone))}">Text</a>
+      <a href="${escapeHtml(telHref(phone))}">${escapeHtml(t('call'))}</a>
+      <a href="${escapeHtml(smsHref(phone))}">${escapeHtml(t('text'))}</a>
     </div>` : '';
   return `
     <article class="job" data-id="${j.id}" role="button" tabindex="0">
       <div class="job-top">
         <div class="badges">${badge}</div>
-        <button type="button" class="status-btn ${j.status}" data-stop data-status-for="${j.id}" aria-label="Change status, currently ${statusLabel(j.status)}">${escapeHtml(statusLabel(j.status))}</button>
+        <button type="button" class="status-btn ${j.status}" data-stop data-status-for="${j.id}" aria-label="${escapeHtml(t('statusAria', { status: statusLabel(j.status) }))}">${escapeHtml(statusLabel(j.status))}</button>
       </div>
-      <h3 class="job-horse">${escapeHtml(j.horse || 'Untitled')}</h3>
+      <h3 class="job-horse">${escapeHtml(j.horse || t('untitled'))}</h3>
       ${j.owner ? `<p class="job-who">${escapeHtml(j.owner)}</p>` : ''}
       ${where ? `<p class="job-where">${escapeHtml(where)}</p>` : ''}
       <div class="job-foot">
@@ -645,7 +1133,7 @@ function overlayChrome(root, { title, full, body, onClose }) {
     <div class="overlay ${full ? 'full' : 'sheet-mode'}" id="overlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="sheet-h">
-          <button type="button" class="ghost" id="sheet-close">${full ? 'Cancel' : 'Close'}</button>
+          <button type="button" class="ghost" id="sheet-close">${full ? t('cancel') : t('close')}</button>
           <h2 id="sheet-title">${escapeHtml(title)}</h2>
         </div>
         <div id="sheet-body"></div>
@@ -664,23 +1152,23 @@ function overlayChrome(root, { title, full, body, onClose }) {
 
 function renderShowsSheet(root) {
   const items = state.shows.map((s) => {
-    const t = totals(s.id);
+    const tot = totals(s.id);
     const current = s.id === state.currentShowId ? ' current' : '';
     return `
       <button type="button" class="show-item${current}" data-show="${s.id}">
         <span class="grow">
           ${escapeHtml(s.name)}
-          <span class="meta">${escapeHtml(formatDate(s.date))}${s.venue ? ' · ' + escapeHtml(s.venue) : ''} · ${t.count} job${t.count === 1 ? '' : 's'}</span>
+          <span class="meta">${escapeHtml(formatDate(s.date))}${s.venue ? ' · ' + escapeHtml(s.venue) : ''} · ${escapeHtml(tot.count === 1 ? t('jobCountOne') : t('jobCountOther', { n: tot.count }))}</span>
         </span>
       </button>
     `;
   }).join('');
   overlayChrome(root, {
-    title: 'Shows',
+    title: t('shows'),
     body: `
-      <div class="sheet-list">${items || '<p class="hint">No shows yet.</p>'}</div>
+      <div class="sheet-list">${items || '<p class="hint">' + escapeHtml(t('noShowsYet')) + '</p>'}</div>
       <div class="form-actions">
-        <button type="button" class="btn" id="new-show">New show</button>
+        <button type="button" class="btn" id="new-show">${escapeHtml(t('newShow'))}</button>
       </div>
     `
   });
@@ -705,25 +1193,25 @@ function renderShowForm(root) {
     ? state.shows.find((s) => s.id === state.editingShowId)
     : null;
   overlayChrome(root, {
-    title: existing ? 'Edit show' : 'New show',
+    title: existing ? t('editShow') : t('newShow'),
     full: true,
     body: `
       <form class="stack" id="show-form">
         <div class="field">
-          <label for="f-show-name">Show name</label>
-          <input id="f-show-name" name="name" required maxlength="80" placeholder="County Fair, WEC Friday…" value="${escapeHtml(existing ? existing.name : '')}" autocomplete="off">
+          <label for="f-show-name">${escapeHtml(t('showName'))}</label>
+          <input id="f-show-name" name="name" required maxlength="80" placeholder="${escapeHtml(t('showNamePh'))}" value="${escapeHtml(existing ? existing.name : '')}" autocomplete="off">
         </div>
         <div class="field">
-          <label for="f-show-date">Date</label>
+          <label for="f-show-date">${escapeHtml(t('date'))}</label>
           <input id="f-show-date" name="date" type="date" required value="${escapeHtml(existing ? existing.date : todayISO())}">
         </div>
         <div class="field">
-          <label for="f-show-venue">Grounds / venue (optional)</label>
-          <input id="f-show-venue" name="venue" maxlength="80" placeholder="Barns, fairgrounds…" value="${escapeHtml(existing ? (existing.venue || '') : '')}" autocomplete="off">
+          <label for="f-show-venue">${escapeHtml(t('venue'))}</label>
+          <input id="f-show-venue" name="venue" maxlength="80" placeholder="${escapeHtml(t('venuePh'))}" value="${escapeHtml(existing ? (existing.venue || '') : '')}" autocomplete="off">
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn">${existing ? 'Save' : 'Create show'}</button>
-          ${existing ? '<button type="button" class="btn danger" id="delete-show">Delete show</button>' : ''}
+          <button type="submit" class="btn">${existing ? t('save') : t('createShow')}</button>
+          ${existing ? `<button type="button" class="btn danger" id="delete-show">${escapeHtml(t('deleteShow'))}</button>` : ''}
         </div>
       </form>
     `
@@ -759,17 +1247,7 @@ function renderShowForm(root) {
   });
   const del = $('#delete-show', root);
   if (del) {
-    del.addEventListener('click', async () => {
-      const n = jobsForShow(existing.id).length;
-      const msg = n
-        ? `Delete “${existing.name}” and its ${n} job${n === 1 ? '' : 's'}? This cannot be undone.`
-        : `Delete “${existing.name}”?`;
-      if (!confirm(msg)) return;
-      await removeShow(existing.id);
-      state.dirty = false;
-      forceCloseSheet();
-      showToast('Show deleted');
-    });
+    del.addEventListener('click', () => confirmDeleteShow(existing));
   }
   setTimeout(() => { const n = $('#f-show-name'); if (n) n.focus(); }, 50);
 }
@@ -821,63 +1299,63 @@ function renderJobForm(root) {
     status: 'waiting', paid: false, amount: '', notes: ''
   };
   overlayChrome(root, {
-    title: existing ? job.horse || 'Job' : 'Add job',
+    title: existing ? job.horse || t('job') : t('addJob'),
     full: true,
     body: `
       <form class="stack" id="job-form">
         <div class="field">
-          <label for="f-horse">Horse</label>
-          <input id="f-horse" maxlength="80" required placeholder="Horse name" value="${escapeHtml(job.horse || '')}" autocomplete="off" autocapitalize="words">
+          <label for="f-horse">${escapeHtml(t('horse'))}</label>
+          <input id="f-horse" maxlength="80" required placeholder="${escapeHtml(t('horsePh'))}" value="${escapeHtml(job.horse || '')}" autocomplete="off" autocapitalize="words">
         </div>
         <div class="field">
-          <label for="f-owner">Owner / trainer</label>
-          <input id="f-owner" maxlength="80" placeholder="Name" value="${escapeHtml(job.owner || '')}" autocomplete="off" autocapitalize="words">
+          <label for="f-owner">${escapeHtml(t('owner'))}</label>
+          <input id="f-owner" maxlength="80" placeholder="${escapeHtml(t('namePh'))}" value="${escapeHtml(job.owner || '')}" autocomplete="off" autocapitalize="words">
         </div>
         <div class="field">
-          <label for="f-phone">Phone</label>
-          <input id="f-phone" type="tel" inputmode="tel" maxlength="32" placeholder="Tap to call or text from the board" value="${escapeHtml(job.phone || '')}">
+          <label for="f-phone">${escapeHtml(t('phone'))}</label>
+          <input id="f-phone" type="tel" inputmode="tel" maxlength="32" placeholder="${escapeHtml(t('phonePh'))}" value="${escapeHtml(job.phone || '')}">
         </div>
         <div class="row-2">
           <div class="field">
-            <label for="f-barn">Barn</label>
+            <label for="f-barn">${escapeHtml(t('barn'))}</label>
             <input id="f-barn" maxlength="40" placeholder="A, 3…" value="${escapeHtml(job.barn || '')}" autocomplete="off">
           </div>
           <div class="field">
-            <label for="f-stall">Stall</label>
+            <label for="f-stall">${escapeHtml(t('stall'))}</label>
             <input id="f-stall" maxlength="40" placeholder="12" value="${escapeHtml(job.stall || '')}" autocomplete="off">
           </div>
         </div>
         <div>
-          <div class="label">Work</div>
-          ${choiceGroup('workType', WORK_TYPES, job.workType || '', ['thrown'])}
+          <div class="label">${escapeHtml(t('work'))}</div>
+          ${choiceGroup('workType', labeledTypes(WORK_TYPE_IDS, 'work_'), job.workType || '', ['thrown'])}
         </div>
         <div>
-          <div class="label">Priority</div>
-          ${choiceGroup('priority', PRIORITIES, job.priority || 'routine')}
+          <div class="label">${escapeHtml(t('priority'))}</div>
+          ${choiceGroup('priority', labeledTypes(PRIORITY_IDS, 'priority_'), job.priority || 'routine')}
         </div>
         <div class="field">
-          <label for="f-ring">Ring / class time</label>
-          <input id="f-ring" maxlength="40" placeholder="2:15 or Class 14" value="${escapeHtml(job.ringTime || '')}" autocomplete="off">
+          <label for="f-ring">${escapeHtml(t('ringTime'))}</label>
+          <input id="f-ring" maxlength="40" placeholder="${escapeHtml(t('ringTimePh'))}" value="${escapeHtml(job.ringTime || '')}" autocomplete="off">
         </div>
         <div>
-          <div class="label">Status</div>
-          ${choiceGroup('status', STATUSES, job.status || 'waiting')}
+          <div class="label">${escapeHtml(t('status'))}</div>
+          ${choiceGroup('status', labeledTypes(STATUS_IDS, 'status_'), job.status || 'waiting')}
         </div>
         <div class="field">
-          <label for="f-amount">Amount</label>
+          <label for="f-amount">${escapeHtml(t('amount'))}</label>
           <input id="f-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${job.amount === 0 || job.amount ? escapeHtml(String(job.amount)) : ''}">
         </div>
         <button type="button" class="toggle" id="f-paid" aria-pressed="${job.paid ? 'true' : 'false'}">
           <span class="box">${job.paid ? '✓' : ''}</span>
-          Paid
+          ${escapeHtml(t('paid'))}
         </button>
         <div class="field">
-          <label for="f-notes">Notes</label>
-          <textarea id="f-notes" maxlength="500" placeholder="Pads, special instructions…">${escapeHtml(job.notes || '')}</textarea>
+          <label for="f-notes">${escapeHtml(t('notes'))}</label>
+          <textarea id="f-notes" maxlength="500" placeholder="${escapeHtml(t('notesPh'))}">${escapeHtml(job.notes || '')}</textarea>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn">${existing ? 'Save' : 'Add job'}</button>
-          ${existing ? '<button type="button" class="btn danger" id="delete-job">Delete job</button>' : ''}
+          <button type="submit" class="btn">${existing ? t('save') : t('addJob')}</button>
+          ${existing ? `<button type="button" class="btn danger" id="delete-job">${escapeHtml(t('deleteJob'))}</button>` : ''}
         </div>
       </form>
     `
@@ -918,7 +1396,7 @@ function renderJobForm(root) {
       createdAt: existing ? existing.createdAt : new Date().toISOString()
     };
     if (rec.amount !== '' && (Number.isNaN(rec.amount) || rec.amount < 0)) {
-      showToast('Enter a valid amount');
+      showToast(t('invalidAmount'));
       ($('#f-amount') || {}).focus?.();
       return;
     }
@@ -929,11 +1407,11 @@ function renderJobForm(root) {
   const del = $('#delete-job', root);
   if (del) {
     del.addEventListener('click', async () => {
-      if (!confirm(`Delete the job for ${job.horse || 'this horse'}?`)) return;
+      if (!confirm(t('deleteJobConfirm', { name: job.horse || t('thisHorse') }))) return;
       await removeJob(existing.id);
       state.dirty = false;
       forceCloseSheet();
-      showToast('Job deleted');
+      showToast(t('jobDeleted'));
     });
   }
   setTimeout(() => { const n = $('#f-horse'); if (n) n.focus(); }, 50);
@@ -945,15 +1423,15 @@ function renderStatusPicker(root) {
     forceCloseSheet();
     return;
   }
-  const picks = STATUSES.map((s) => `
+  const picks = labeledTypes(STATUS_IDS, 'status_').map((s) => `
     <button type="button" class="pick-item" data-set-status="${s.id}" aria-pressed="${job.status === s.id ? 'true' : 'false'}">${escapeHtml(s.label)}</button>
   `).join('');
   overlayChrome(root, {
-    title: job.horse || 'Status',
+    title: job.horse || t('status'),
     body: `
       <div class="sheet-list">${picks}</div>
       <div class="form-actions">
-        <button type="button" class="btn secondary" id="status-edit">Edit job</button>
+        <button type="button" class="btn secondary" id="status-edit">${escapeHtml(t('editJob'))}</button>
       </div>
     `
   });
@@ -975,38 +1453,40 @@ function renderStatusPicker(root) {
 function renderMenu(root) {
   const s = currentShow();
   overlayChrome(root, {
-    title: 'Menu',
+    title: t('menu'),
     body: `
       <div class="sheet-list">
         <button type="button" class="show-item" id="m-edit-show" ${s ? '' : 'disabled'}>
-          <span class="grow">Edit this show<span class="meta">Name, date, grounds</span></span>
+          <span class="grow">${escapeHtml(t('editShow'))}<span class="meta">${escapeHtml(t('editShowMeta'))}</span></span>
+        </button>
+        <button type="button" class="show-item" id="m-delete-show" ${s ? '' : 'disabled'}>
+          <span class="grow">${escapeHtml(t('deleteShow'))}<span class="meta">${escapeHtml(t('deleteShowMeta'))}</span></span>
+        </button>
+        <button type="button" class="show-item" id="m-sample">
+          <span class="grow">${escapeHtml(t('trySampleShow'))}<span class="meta">${escapeHtml(t('trySampleShowMeta'))}</span></span>
         </button>
         <button type="button" class="show-item" id="m-share-text" ${s ? '' : 'disabled'}>
-          <span class="grow">Share list as text<span class="meta">Share sheet or copy</span></span>
+          <span class="grow">${escapeHtml(t('shareList'))}<span class="meta">${escapeHtml(t('shareListMeta'))}</span></span>
         </button>
         <button type="button" class="show-item" id="m-csv" ${s ? '' : 'disabled'}>
-          <span class="grow">Export CSV<span class="meta">This show, spreadsheet-ready</span></span>
-        </button>
-        <button type="button" class="show-item" id="m-backup">
-          <span class="grow">Back up all data<span class="meta">JSON file of every show and job</span></span>
-        </button>
-        <button type="button" class="show-item" id="m-restore">
-          <span class="grow">Restore from backup<span class="meta">Replaces data on this device</span></span>
+          <span class="grow">${escapeHtml(t('exportCsv'))}<span class="meta">${escapeHtml(t('exportCsvMeta'))}</span></span>
         </button>
         <button type="button" class="show-item" id="m-install">
-          <span class="grow">Add to Home Screen<span class="meta">Use it like an app, even offline</span></span>
+          <span class="grow">${escapeHtml(t('addToHome'))}<span class="meta">${escapeHtml(t('addToHomeMeta'))}</span></span>
         </button>
       </div>
-      <p class="hint" style="margin-top:16px">Data stays on this device. Back up before switching phones. Show Day Farrier is a free tool and keeps no accounts.</p>
+      <p class="hint" style="margin-top:16px">${escapeHtml(t('menuFooter'))}</p>
     `
   });
   $('#m-edit-show', root).addEventListener('click', () => {
     if (s) startNewShow(s);
   });
+  $('#m-delete-show', root).addEventListener('click', () => {
+    if (s) confirmDeleteShow(s);
+  });
+  $('#m-sample', root).addEventListener('click', () => loadSampleShow());
   $('#m-share-text', root).addEventListener('click', () => shareText());
   $('#m-csv', root).addEventListener('click', () => exportCsv());
-  $('#m-backup', root).addEventListener('click', () => exportBackup());
-  $('#m-restore', root).addEventListener('click', () => $('#restore-file').click());
   $('#m-install', root).addEventListener('click', () => {
     if (state.deferredInstall) {
       state.deferredInstall.prompt();
@@ -1021,40 +1501,40 @@ function renderInstall(root) {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const body = isIos
     ? `<div class="install">
-        <p class="hint">On iPhone or iPad, open this page in Safari (not Chrome), then:</p>
+        <p class="hint">${escapeHtml(t('installIosLead'))}</p>
         <ol>
-          <li>Tap the Share button (the square with an arrow).</li>
-          <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
-          <li>Tap Add. The app opens on its own, and works with no signal after that.</li>
+          <li>${escapeHtml(t('installIos1'))}</li>
+          <li>${escapeHtml(t('installIos2'))}</li>
+          <li>${escapeHtml(t('installIos3'))}</li>
         </ol>
-        <p class="hint">Keep it on the Home Screen and back up your data from the menu now and then. iPhone can clear unused website data.</p>
+        <p class="hint">${escapeHtml(t('installIosFoot'))}</p>
       </div>`
     : `<div class="install">
-        <p class="hint">On Android, open this page in Chrome, then:</p>
+        <p class="hint">${escapeHtml(t('installAndLead'))}</p>
         <ol>
-          <li>Tap the menu (three dots).</li>
-          <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-          <li>Once installed, it works with no signal.</li>
+          <li>${escapeHtml(t('installAnd1'))}</li>
+          <li>${escapeHtml(t('installAnd2'))}</li>
+          <li>${escapeHtml(t('installAnd3'))}</li>
         </ol>
-        <p class="hint">Back up your data from the menu before you switch phones.</p>
+        <p class="hint">${escapeHtml(t('installAndFoot'))}</p>
       </div>`;
-  overlayChrome(root, { title: 'Add to Home Screen', body });
+  overlayChrome(root, { title: t('installTitle'), body });
 }
 
-/* ---------- Export / share / backup ---------- */
+/* ---------- Export / share ---------- */
 
 function showText(show) {
   const jobs = jobsForShow(show.id).slice().sort(compareJobs);
-  const t = totals(show.id);
+  const tot = totals(show.id);
   const lines = [
-    `Show Day Farrier — ${show.name}`,
+    `${t('brandName')} — ${show.name}`,
     [formatDate(show.date), show.venue].filter(Boolean).join(' · '),
     ''
   ];
   const groups = [
-    ['ring', 'RING CALL'],
-    ['scheduled', 'SCHEDULED'],
-    ['routine', 'ROUTINE']
+    ['ring', t('exportGroupRing')],
+    ['scheduled', t('exportGroupScheduled')],
+    ['routine', t('exportGroupRoutine')]
   ];
   for (const [pid, title] of groups) {
     const subset = jobs.filter((j) => (j.priority || 'routine') === pid);
@@ -1064,19 +1544,19 @@ function showText(show) {
       const bits = [
         j.horse,
         j.owner,
-        [j.barn && `Barn ${j.barn}`, j.stall && `Stall ${j.stall}`].filter(Boolean).join(' '),
+        [j.barn && `${t('barn')} ${j.barn}`, j.stall && `${t('stall')} ${j.stall}`].filter(Boolean).join(' '),
         workLabel(j.workType),
         j.ringTime,
         statusLabel(j.status)
       ].filter(Boolean);
-      if (j.amount !== '' && j.amount != null) bits.push(`${money(j.amount)}${j.paid ? ' paid' : ' due'}`);
+      if (j.amount !== '' && j.amount != null) bits.push(`${money(j.amount)} ${j.paid ? t('paidWord') : t('due')}`);
       if (j.phone) bits.push(j.phone);
       if (j.notes) bits.push(j.notes);
       lines.push('• ' + bits.join(' · '));
     }
     lines.push('');
   }
-  lines.push(`Done ${t.done}/${t.count} · Owed ${money(t.owed)} · Collected ${money(t.collected)}`);
+  lines.push(t('exportSummary', { done: tot.done, count: tot.count, owed: money(tot.owed), collected: money(tot.collected) }));
   return lines.join('\n').trim() + '\n';
 }
 
@@ -1088,13 +1568,13 @@ function csvEscape(v) {
 
 function showCsv(show) {
   const jobs = jobsForShow(show.id).slice().sort(compareJobs);
-  const header = ['Horse', 'Owner/Trainer', 'Phone', 'Barn', 'Stall', 'Work', 'Priority', 'Ring/class time', 'Status', 'Paid', 'Amount', 'Notes'];
+  const header = [t('csvHorse'), t('csvOwner'), t('csvPhone'), t('csvBarn'), t('csvStall'), t('csvWork'), t('csvPriority'), t('csvRingTime'), t('csvStatus'), t('csvPaid'), t('csvAmount'), t('csvNotes')];
   const rows = [header.map(csvEscape).join(',')];
   for (const j of jobs) {
     rows.push([
       j.horse, j.owner, j.phone, j.barn, j.stall,
-      workLabel(j.workType), j.priority, j.ringTime,
-      statusLabel(j.status), j.paid ? 'yes' : 'no',
+      workLabel(j.workType), priorityLabel(j.priority), j.ringTime,
+      statusLabel(j.status), j.paid ? t('yes') : t('no'),
       j.amount === '' || j.amount == null ? '' : j.amount,
       j.notes
     ].map(csvEscape).join(','));
@@ -1109,20 +1589,25 @@ function slug(s) {
 async function shareOrDownload({ filename, mime, content, shareText }) {
   const blob = new Blob([content], { type: mime });
   const file = new File([blob], filename, { type: mime });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: filename, text: shareText || filename });
-      return 'shared';
-    }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return 'aborted';
-  }
-  if (shareText && navigator.share) {
+  const tryShare = async (payload) => {
     try {
-      await navigator.share({ title: filename, text: shareText });
+      await navigator.share(payload);
       return 'shared';
     } catch (e) {
       if (e && e.name === 'AbortError') return 'aborted';
+      return null;
+    }
+  };
+  if (navigator.share) {
+    const filePayload = { files: [file], title: filename, text: shareText || filename };
+    const canFiles = !navigator.canShare || navigator.canShare({ files: [file] });
+    if (canFiles) {
+      const r = await tryShare(filePayload);
+      if (r) return r;
+    }
+    if (shareText) {
+      const r = await tryShare({ title: filename, text: shareText });
+      if (r) return r;
     }
   }
   const a = document.createElement('a');
@@ -1149,7 +1634,7 @@ async function shareText() {
   });
   if (result !== 'aborted') {
     forceCloseSheet();
-    showToast(result === 'shared' ? 'Ready to share' : 'Text file saved');
+    showToast(result === 'shared' ? t('readyToShare') : t('textSaved'));
   }
 }
 
@@ -1166,75 +1651,7 @@ async function exportCsv() {
   });
   if (result !== 'aborted') {
     forceCloseSheet();
-    showToast(result === 'shared' ? 'Ready to share' : 'CSV saved');
-  }
-}
-
-function backupPayload() {
-  return {
-    app: APP_ID,
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    shows: state.shows,
-    jobs: state.jobs
-  };
-}
-
-async function exportBackup() {
-  const json = JSON.stringify(backupPayload(), null, 2);
-  const filename = `show-day-farrier-backup-${todayISO()}.json`;
-  const result = await shareOrDownload({
-    filename,
-    mime: 'application/json;charset=utf-8',
-    content: json
-  });
-  if (result === 'aborted') return;
-  state.lastBackupAt = new Date().toISOString();
-  await metaSet('lastBackupAt', state.lastBackupAt);
-  forceCloseSheet();
-  showToast(result === 'shared' ? 'Backup ready to share' : 'Backup saved');
-  renderBackupHint();
-}
-
-async function onRestoreFile(e) {
-  const file = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  let data;
-  try {
-    data = JSON.parse(await file.text());
-  } catch (_) {
-    showToast('That file is not valid JSON');
-    return;
-  }
-  if (!data || data.app !== APP_ID || !Array.isArray(data.shows) || !Array.isArray(data.jobs)) {
-    showToast('That file is not a Show Day Farrier backup');
-    return;
-  }
-  const n = data.shows.length;
-  const j = data.jobs.length;
-  if (!confirm(`Replace all data on this device with this backup? (${n} show${n === 1 ? '' : 's'}, ${j} job${j === 1 ? '' : 's'})`)) {
-    return;
-  }
-  try {
-    const tx = db.transaction(['shows', 'jobs', 'meta'], 'readwrite');
-    tx.objectStore('shows').clear();
-    tx.objectStore('jobs').clear();
-    for (const s of data.shows) {
-      if (s && s.id) tx.objectStore('shows').put(s);
-    }
-    for (const job of data.jobs) {
-      if (job && job.id && job.showId) tx.objectStore('jobs').put(job);
-    }
-    await txDone(tx);
-    state.lastBackupAt = new Date().toISOString();
-    await metaSet('lastBackupAt', state.lastBackupAt);
-    await loadAll();
-    forceCloseSheet();
-    showToast('Backup restored');
-  } catch (err) {
-    console.error(err);
-    showToast('Restore failed');
+    showToast(result === 'shared' ? t('readyToShare') : t('csvSaved'));
   }
 }
 
@@ -1251,8 +1668,16 @@ window.addEventListener('beforeinstallprompt', (e) => {
   state.deferredInstall = e;
 });
 
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-lang-set]');
+  if (!btn) return;
+  setLang(btn.getAttribute('data-lang-set'));
+});
+
 async function start() {
   registerSw();
+  state.lang = detectLang();
+  applyDocumentLang();
   try {
     db = await openDb();
     await loadAll();
@@ -1262,11 +1687,23 @@ async function start() {
     console.error(err);
     document.getElementById('app').innerHTML = `
       <div class="welcome">
-        <h1>Couldn’t open local storage</h1>
-        <p class="lede">This app saves jobs on your phone. If you’re in private browsing, try a regular Safari or Chrome window, then Add to Home Screen.</p>
+        <div class="welcome-top">${langToggleHtml('light')}</div>
+        <h1>${escapeHtml(t('storageTitle'))}</h1>
+        <p class="lede">${escapeHtml(t('storageLede'))}</p>
       </div>`;
   }
 }
+
+window.__sdf = {
+  csvForCurrent() {
+    const show = currentShow();
+    return show ? showCsv(show) : '';
+  },
+  textForCurrent() {
+    const show = currentShow();
+    return show ? showText(show) : '';
+  }
+};
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', start);
